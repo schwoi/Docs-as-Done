@@ -1,0 +1,63 @@
+# Docs are part of done: fails a pull request that changes product code without docs or a "No docs impact" waiver,
+# and checks links, embedded snippets and the docs map. Make the "docs" job a required check on the default branch.
+# Pin the actions to commit SHAs if your organisation requires it.
+name: docs-check
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    # Draft pull requests skip CI to save minutes; mark the PR ready once the local checks pass.
+    if: ${{ !github.event.pull_request.draft }}
+    name: docs impact, links and snippets
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Docs are part of done
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}   # passed through env, never interpolated into the script
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: python3 tools/docs/docs_gate.py --base "$BASE_SHA"
+
+      - name: Links and images
+        if: ${{ !cancelled() }}
+        run: python3 tools/docs/check_links.py
+
+      - name: Code blocks match their snippet files
+        if: ${{ !cancelled() }}
+        run: python3 tools/docs/embed_snippets.py --check
+
+      - name: Docs map
+        if: ${{ !cancelled() }}
+        run: python3 tools/docs/docs_impact.py --verify
+
+      - name: Docs tooling self-test
+        if: ${{ !cancelled() }}
+        run: python3 tools/docs/docs_gate.py --self-test
+
+  # Optional: run every developer guide snippet against a live instance. Fill in how your app starts.
+  # snippets:
+  #   if: ${{ !github.event.pull_request.draft }}
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #     - name: Start the app
+  #       run: docker compose up -d --wait
+  #     - name: Run the snippets
+  #       run: docs/dev/snippets/check.sh http://localhost:8080

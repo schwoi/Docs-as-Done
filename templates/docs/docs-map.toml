@@ -1,0 +1,42 @@
+# Which documentation a change affects, and the settings every docs script reads.
+#
+# Read by tools/docs/docs_gate.py, docs_impact.py, check_links.py and embed_snippets.py.
+# `python3 tools/docs/docs_impact.py --verify` (run in CI) checks this file: every page, #heading and screenshot it
+# names must exist, every rule must match at least one tracked file, and (for folders in require_coverage) every page
+# and screenshot must be mapped by a rule.
+#
+# Globs are relative to the repository root: `**` crosses folders, `*` does not, a trailing `/` = everything below.
+
+[settings]
+base = "origin/main"                      # what branches are compared against
+code_paths = ["src/**"]                   # product code: changing it needs docs or a waiver
+docs_paths = ["docs/**"]                  # changing anything here satisfies the gate
+waiver_min_reason = 10                    # characters a "No docs impact: <reason>" needs
+markdown = ["README.md", "CONTRIBUTING.md", "docs"]   # files and folders the link checker reads
+history = ["docs/history/**"]             # records of the past: never flagged, never required to be mapped
+require_coverage = []                     # e.g. ["docs/user", "docs/dev"] once every page has a rule
+snippets_dir = "docs/dev/snippets"
+embed_in = ["docs", "README.md"]          # where snippet markers are looked for
+screenshots_dir = "docs/user/images"
+screenshot_command = ""                   # e.g. "cd web && DOCS_ONLY={names} npm run docs:screenshots"
+
+# A rule:
+#   name         what changed, shown in the report                        (required)
+#   paths        globs that trigger it                                     (required)
+#   except       globs to leave out
+#   when         regex on the diff's added or removed lines; the rule fires only on a hit
+#   status       only for files the diff adds (A), deletes (D) or renames (R), e.g. ["A", "D", "R"]
+#   user         user guide pages, optionally with a #heading
+#   dev          developer guide pages, optionally with a #heading
+#   design       design notes that describe current behaviour
+#   screenshots  image names (without extension) in screenshots_dir
+#   note         a hint for whoever updates the docs
+#
+# Accuracy over breadth: list the pages that describe the thing, not every page that mentions it. When the report
+# shows unmapped code that will keep changing, add a rule.
+
+[[rule]]
+name = "Getting started"
+paths = ["README.md"]
+user = ["docs/user/01-getting-started.md"]
+dev = ["docs/dev/README.md"]

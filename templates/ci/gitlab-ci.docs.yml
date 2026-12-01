@@ -1,0 +1,19 @@
+# GitLab CI: include from .gitlab-ci.yml with `include: { local: ci/gitlab-ci.docs.yml }`, or paste the job in.
+# The merge request description arrives as CI_MERGE_REQUEST_DESCRIPTION. GitLab does not re-run a pipeline when the
+# description is edited: re-run the job after adding a waiver.
+docs-check:
+  image: python:3.12-slim
+  stage: test
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_DRAFT != "true"
+  variables:
+    GIT_DEPTH: 0
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git > /dev/null
+    - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+  script:
+    - PR_BODY="$CI_MERGE_REQUEST_DESCRIPTION" python3 tools/docs/docs_gate.py --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
+    - python3 tools/docs/check_links.py
+    - python3 tools/docs/embed_snippets.py --check
+    - python3 tools/docs/docs_impact.py --verify
+    - python3 tools/docs/docs_gate.py --self-test

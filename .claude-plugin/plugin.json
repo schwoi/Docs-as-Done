@@ -1,0 +1,6 @@
+{
+  "name": "docs-as-done",
+  "version": "0.1.0",
+  "description": "Set up a 'docs are part of done' process in any repository: a code-to-docs map and impact report, a CI docs gate with a written waiver, link and snippet checks, guide skeletons, and an update-docs skill for coding agents.",
+  "keywords": ["documentation", "docs-as-code", "ci", "pull-requests"]
+}
