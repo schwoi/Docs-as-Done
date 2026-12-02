@@ -4,21 +4,20 @@ Tools and templates for making documentation part of "done" in any repository: a
 docs are updated, or the pull request explains in writing why no docs change is needed. The approach is explained in
 the playbook "Docs as Part of Done"; this kit is the working version of it.
 
-## Three ways to use it
+## Set it up
 
-| You use... | Do this |
-| --- | --- |
-| Claude Code | Install the kit as a plugin (below), open the target repository and run `/docs-as-done:docs-bootstrap`. It asks the setup questions, shows a plan, then installs and configures everything. |
-| Another coding agent | Paste the prompt in [BOOTSTRAP-PROMPT.md](BOOTSTRAP-PROMPT.md) into the agent, opened in the target repository. |
-| No agent | Run the installer (below), then edit `docs/docs-map.toml` by hand. |
+Open your coding agent (Claude Code, Codex, Cursor, Copilot, ...) in your project and paste:
 
-### Installing the plugin in Claude Code
-
-```bash
-claude --plugin-dir /path/to/docs-as-done-kit      # for one session
+```text
+Set up "docs are part of done" in this project using the kit at https://github.com/schwoi/Docs-as-Done.
+Clone it into a temporary folder outside this project, then follow its skills/docs-bootstrap/SKILL.md.
 ```
 
-Or push the kit to a git repository and add it to a plugin marketplace your team uses.
+The agent checks your machine (offering to install Git or Python if they're missing), looks around the project,
+shows you one plan to approve, then installs, configures and tests everything. It asks before installing software or
+changing existing files, and doesn't commit unless you ask.
+
+No agent? Run the installer yourself (below), then edit `docs/docs-map.toml` by hand.
 
 ## What it installs
 
