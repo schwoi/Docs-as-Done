@@ -30,3 +30,5 @@ Images in the developer guide that are taken by hand and still need updating:
 | `python3 tools/docs/check_links.py` | Checks every relative link and image |
 | `python3 tools/docs/embed_snippets.py --write` | Copies snippet files into the pages' marked code blocks (`--check` to verify) |
 | `PR_BODY="$(cat body.md)" python3 tools/docs/docs_gate.py --base origin/main` | Runs the CI docs gate locally |
+
+On Windows, use `py` in place of `python3` (PowerShell: `$env:PR_BODY = Get-Content body.md -Raw; py tools/docs/docs_gate.py --base origin/main`).

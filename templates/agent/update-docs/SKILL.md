@@ -11,7 +11,8 @@ check fails a PR that changes product code without a docs change or that line.
 
 Run this before opening a pull request, and again after review changes that alter behaviour. Settings (product code
 paths, docs folders, snippet and screenshot locations, the screenshot command) are in `docs/docs-map.toml`. Work
-from the repository root.
+from the repository root. On Windows, use `py` where this says `python3`, and run `.sh` files with `bash` (Git Bash or
+WSL).
 
 ## 1. Get the impact report and read the diff
 

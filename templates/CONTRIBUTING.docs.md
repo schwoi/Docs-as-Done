@@ -15,5 +15,7 @@ behaviour they describe; records under `docs/history/` are never rewritten.
 4. Fill in the **Docs** section of the pull request (`python3 tools/docs/docs_impact.py --committed --pr-section`
    drafts it).
 
+On Windows, use `py` in place of `python3`, and run `check.sh` with Git Bash or WSL.
+
 CI enforces this: the docs check fails a pull request that changes product code with nothing under `docs/` and no
 waiver line in its description, and checks every link, embedded snippet and the docs map.

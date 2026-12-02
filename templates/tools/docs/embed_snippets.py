@@ -40,7 +40,9 @@ def main() -> int:
     for f in docslib.markdown_files(cfg.embed_in):
         if snippets in f.parents:
             continue
-        text = f.read_text(encoding="utf-8")
+        raw = f.read_bytes().decode("utf-8")
+        crlf = "\r\n" in raw  # a Windows checkout (core.autocrlf): match on LF, write back CRLF
+        text = raw.replace("\r\n", "\n")
 
         def replace(m: re.Match[str]) -> str:
             nonlocal problems, blocks
@@ -63,7 +65,7 @@ def main() -> int:
 
         updated = MARKER.sub(replace, text)
         if write and updated != text:
-            f.write_text(updated, encoding="utf-8")
+            f.write_bytes((updated.replace("\n", "\r\n") if crlf else updated).encode("utf-8"))
             print(f"updated {docslib.rel(f)}")
 
     if snippets.is_dir():

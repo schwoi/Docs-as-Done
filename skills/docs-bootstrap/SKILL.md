@@ -24,7 +24,8 @@ Work in four phases. Don't write anything into the target repository until phase
 - existing docs: `docs/`, `README.md`, `CONTRIBUTING.md`, a wiki link, a docs site generator (MkDocs, Docusaurus,
   VitePress, Sphinx...), the PR template, `CLAUDE.md` / `AGENTS.md`;
 - whether the product has a UI (and its framework) and whether the docs contain runnable commands or API samples;
-- `python3 --version` (the scripts need 3.11+).
+- the operating system, and `python3 --version` (Windows: `py --version`); the scripts need 3.11+. On Windows use
+  `py` wherever this skill says `python3`, and `bash` (Git Bash or WSL) for `.sh` files.
 
 **Then ask** the questions below, in one or two rounds, offering the surveyed answer as the default. Use a
 structured question tool if you have one; otherwise ask in a single message and wait. Skip any question the survey
@@ -63,8 +64,11 @@ List every existing file you will change. Wait for a yes.
 2. Run the installer from the kit root with the agreed options; it never overwrites existing files:
 
    ```bash
-   <kit>/install.sh <repo> --ci github|gitlab|none --agent claude|agents|both|none [--screenshots] [--no-snippets]
+   python3 <kit>/install.py <repo> --ci github|gitlab|none --agent claude|agents|both|none [--screenshots] [--no-snippets]
    ```
+
+   (Windows: `py <kit>\install.py ...` or `<kit>\install.cmd ...`.) On Windows, run the `git add --chmod=+x ...`
+   command the installer prints before the files are committed.
 
    Use `--dry-run` first if the repository already has many of these files.
 3. Edit `docs/docs-map.toml`: `base`, `code_paths`, `docs_paths`, `markdown`, `history`, `snippets_dir`,

@@ -1,0 +1,3 @@
+# docs are part of done: shell scripts must stay LF, even on Windows checkouts with core.autocrlf
+*.sh text eol=lf
+tools/docs/*.py text eol=lf

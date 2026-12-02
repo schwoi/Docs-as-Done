@@ -1,0 +1,39 @@
+# Tests the kit itself on Linux, macOS and Windows (Git Bash runs tests/run.sh; the kit's scripts run on native Python).
+name: test-kit
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Windows checkout settings a developer would have
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf true
+      - name: End-to-end test
+        run: bash tests/run.sh
+      - name: install.cmd (cmd.exe)
+        if: runner.os == 'Windows'
+        shell: cmd
+        run: |
+          mkdir %RUNNER_TEMP%\cmdtest && cd /d %RUNNER_TEMP%\cmdtest && git init -q
+          call "%GITHUB_WORKSPACE%\install.cmd" "%RUNNER_TEMP%\cmdtest" --ci github --agent both --screenshots
+          if errorlevel 1 exit /b 1
+          cd /d %RUNNER_TEMP%\cmdtest && py tools\docs\docs_gate.py --self-test

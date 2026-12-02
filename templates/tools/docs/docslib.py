@@ -16,6 +16,11 @@ from pathlib import Path
 
 DEFAULT_MAP = "docs/docs-map.toml"
 
+# A Windows console or a redirected stream may not be UTF-8: never crash printing a path or a PR description.
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(errors="backslashreplace")
+
 
 # ------------------------------------------------------------------------------------------------------------------
 # repository and config
@@ -26,7 +31,9 @@ def repo_root() -> Path:
     res = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
     if res.returncode != 0:
         sys.exit("docs tools: not inside a git repository")
-    return Path(res.stdout.strip())
+    # resolve(): git prints C:/... on Windows and the real path behind symlinks (/private/tmp on macOS); every path
+    # compared against the root must go through the same normalisation.
+    return Path(res.stdout.strip()).resolve()
 
 
 @dataclass

@@ -1,0 +1,4 @@
+# Keep the kit's files LF on every checkout (bash scripts break with CRLF); only the Windows batch file is CRLF.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary

@@ -21,7 +21,7 @@ Read the kit's README.md, then follow skills/docs-bootstrap/SKILL.md exactly. In
    adoption phases to install now and whether the gate starts blocking, screenshots, snippets, AI agents, waiver
    wording), with your survey findings as defaults. Wait for my answers.
 3. Show me a plan: files to add, existing files to change, docs-map.toml settings and first rules. Wait for my yes.
-4. Install with the kit's install.sh on a new branch, configure docs/docs-map.toml and the rules, merge anything the
+4. Install with the kit's install.py (install.cmd on Windows) on a new branch, configure docs/docs-map.toml and the rules, merge anything the
    installer skipped, and adapt the templates to this codebase.
 5. Run every verification command in the skill until all pass, including proving the gate fails a code-only
    change with no waiver.
