@@ -21,6 +21,10 @@ expect() {  # expect <want exit code> <label> <command...>
   else fail=$((fail + 1)); echo "FAIL  $label (exit $code, wanted $want)"; echo "$out" | sed 's/^/      /' | tail -25; fi
   LAST=$out
 }
+sedi() {  # portable in-place edit: BSD sed (macOS) reads `sed -i 's/..'` as a backup suffix
+  local expr=$1 file=$2
+  sed "$expr" "$file" > "$file.tmp" && mv "$file.tmp" "$file"
+}
 contains() {  # contains <label> <text>
   if grep -qF -- "$2" <<<"$LAST"; then pass=$((pass + 1)); echo "ok    $1";
   else fail=$((fail + 1)); echo "FAIL  $1: output lacks '$2'"; echo "$LAST" | sed 's/^/      /' | tail -25; fi
@@ -57,7 +61,7 @@ cat > docs/user/02-records.md <<'EOF'
 
 See [getting started](01-getting-started.md#signing-in).
 EOF
-sed -i 's/^1\. \[Getting started\](01-getting-started.md)$/&\n2. [Records](02-records.md)/' docs/user/README.md
+printf '\n- [Records](02-records.md)\n' >> docs/user/README.md
 cat >> docs/dev/README.md <<'EOF'
 
 ## Example
@@ -104,7 +108,7 @@ export PR_BODY="No docs impact: label change verified elsewhere, test only"
 expect 0 "gate passes with a waiver" "$PY" tools/docs/docs_gate.py --base origin/main
 export PR_BODY=""
 
-sed -i 's/\*\*Save record\*\*/**Save**/; /--verbose/d' docs/user/02-records.md
+sedi 's/\*\*Save record\*\*/**Save**/; /--verbose/d' docs/user/02-records.md
 git commit -qam "docs for rename"
 expect 0 "gate passes with docs" "$PY" tools/docs/docs_gate.py --base origin/main
 expect 0 "impact after docs" "$PY" tools/docs/docs_impact.py
@@ -124,10 +128,10 @@ git checkout -q -- docs
 echo 'echo changed' >> docs/dev/snippets/examples/hello.sh
 expect 1 "embed --check catches a stale block" "$PY" tools/docs/embed_snippets.py --check
 git checkout -q -- docs
-sed -i 's/#saving-a-record/#gone/' docs/docs-map.toml
+sedi 's/#saving-a-record/#gone/' docs/docs-map.toml
 expect 1 "verify catches a stale anchor" "$PY" tools/docs/docs_impact.py --verify
 git checkout -q -- docs
-sed -i 's/^require_coverage = \[\]/require_coverage = ["docs\/user"]/' docs/docs-map.toml
+sedi 's/^require_coverage = \[\]/require_coverage = ["docs\/user"]/' docs/docs-map.toml
 expect 0 "verify passes when every page is mapped" "$PY" tools/docs/docs_impact.py --verify
 echo "# Orphan" > docs/user/03-orphan.md
 expect 1 "verify catches an unmapped page" "$PY" tools/docs/docs_impact.py --verify
