@@ -59,7 +59,7 @@ cat > docs/user/02-records.md <<'EOF'
 1. Click **Save record**.
 2. Run the CLI with `--verbose` to see details.
 
-See [getting started](01-getting-started.md#signing-in).
+See [getting started](01-getting-started.md#first-steps).
 EOF
 printf '\n- [Records](02-records.md)\n' >> docs/user/README.md
 cat >> docs/dev/README.md <<'EOF'
